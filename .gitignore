@@ -1,3 +1,14 @@
+# local-only files
+.env
+.capenv/
+logs/
+.DS_Store
+
+# dbt generated folders
+dbt_project/target/
+dbt_project/dbt_packages/
+dbt_project/logs/
+
 # Byte-compiled / optimized / DLL files
 __pycache__/
 *.py[codz]
