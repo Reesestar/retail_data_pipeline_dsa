@@ -92,3 +92,24 @@ CREATE TABLE IF NOT EXISTS staging.payments (
     updated_at       TIMESTAMPTZ,
     _loaded_at       TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
+
+-- Creating watermarks to help identify where new loading should start from
+CREATE SCHEMA IF NOT EXISTS etl;
+
+CREATE TABLE IF NOT EXISTS etl.watermarks (
+    table_name       TEXT PRIMARY KEY,
+    last_updated_at  TIMESTAMPTZ NOT NULL,
+    updated_at       TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+CREATE TABLE IF NOT EXISTS etl.pipeline_run_log (
+    run_log_id     BIGSERIAL PRIMARY KEY,
+    run_id         TEXT NOT NULL,
+    table_name     TEXT NOT NULL,
+    load_mode      TEXT NOT NULL,
+    started_at     TIMESTAMPTZ NOT NULL,
+    finished_at    TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+    rows_loaded    INT,
+    status         TEXT NOT NULL,
+    error_message  TEXT
+);
