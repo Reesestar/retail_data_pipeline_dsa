@@ -34,7 +34,7 @@ def run_ddl_file():
     sql = DDL_FILE.read_text(encoding="utf-8")
     statements = [s.strip() for s in sql.split(";") if s.strip()]
     if not statements:
-        log.warning(f"{DDL_FILE.name} is empty, no tables created yet (fill it on Day 2)")
+        log.warning(f"{DDL_FILE.name} is empty, no tables created yet")
         return
     engine = get_warehouse_engine()
     try:

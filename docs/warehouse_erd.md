@@ -67,4 +67,4 @@ erDiagram
 
 **Grain:** one row in `fact_order_items` is one product line on one order; one row in `fact_payments` is one payment attempt.
 
-**Design decision:** <I denormalised the category into dim_product and the customer address into dim_customer, instead of keeping separate category and address dimensions. This means analysts need fewer joins which keeps queries simpler and faster. The trade-off is that the same category name appears on every product in it. Also address changes overwrites the old value so historical orders shows the customer current city and country.>
+**Design decision:** I denormalised the category into dim_product and the customer address into dim_customer, instead of keeping separate category and address dimensions. This means analysts need fewer joins which keeps queries simpler and faster. The trade-off is that the same category name appears on every product in it. Also address changes overwrites the old value so historical orders shows the customer current city and country.
