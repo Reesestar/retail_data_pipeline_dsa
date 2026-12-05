@@ -1,0 +1,14 @@
+version: 2
+
+sources:
+  - name: shop
+    description: "Raw copies of the shop source tables, loaded into retail_dw.staging by src/main.py"
+    schema: staging
+    tables:
+      - name: categories
+      - name: customers
+      - name: addresses
+      - name: products
+      - name: orders
+      - name: order_items
+      - name: payments
