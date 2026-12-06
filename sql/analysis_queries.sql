@@ -17,7 +17,7 @@ SELECT month_start,
              / NULLIF(LAG(revenue) OVER (ORDER BY month_start), 0), 1) AS pct_change
 FROM monthly
 ORDER BY month_start;
-
+-- Revenue has remained on an average of 20% middle of the year, and has dropped by 97% in december compared to November, Though this is largely to due to the fact that we are only in the first week of december.
 
 -- Q2. Top 5 products by revenue in each category
 WITH product_revenue AS (
@@ -35,7 +35,7 @@ SELECT category_name, rank_in_category, product_name, revenue
 FROM ranked
 WHERE rank_in_category <= 5
 ORDER BY category_name, rank_in_category;
-
+-- We have Electric shaver, paperback novel, smart watch, canvas sneakers, tomato paste carton, blender, dumbell set, Remote control car are the products with the highest revenue in all categories.
 
 -- Q3. Lifetime value per customer and Gold / Silver / Bronze tier
 WITH lifetime AS (
@@ -56,7 +56,7 @@ SELECT customer_id, full_name, orders, lifetime_value,
        END AS tier
 FROM lifetime
 ORDER BY lifetime_value DESC;
-
+-- Customer Halima Salami is the customer with the highest lifetime value while Kemi Onyeka is the customer with the lowest lifetime value.
 
 -- Q4. Payment success rate by method
 SELECT payment_method,
@@ -66,7 +66,7 @@ SELECT payment_method,
 FROM analytics.fact_payments
 GROUP BY payment_method
 ORDER BY success_rate_pct DESC;
-
+-- Payments made on delivery the ones with the highest success rate percentage while Bank transfers are the highest payment method chosen.
 
 -- Q5. New vs returning customers per month
 WITH customer_months AS (
@@ -89,3 +89,4 @@ FROM customer_months cm
 JOIN first_month fm ON fm.customer_key = cm.customer_key
 GROUP BY cm.month_start
 ORDER BY cm.month_start;
+-- October 2026 is the month with the highest returning customers followed by August. While January is the month with the lowest month with no returning customers.
