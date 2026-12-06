@@ -18,6 +18,7 @@ so the raw data in `staging` is never changed. Fixes are checked by dbt tests.
 |---|---|---|---|---|---|
 | 1 | orders.status | Completed status appears in different casing and tenses | 137 | Fix | UPDATE staging.orders SET status = 'completed' WHERE status IN ('Completed', 'COMPLETE') |
 | 2 | order_items.quantity | negative quantities | 1 | Flag & Exclude | Flagged `is_invalid_line` in `stg_order_items`; excluded from `fact_order_items`
-| 3 | customers.customer_id| Customers with multiple customer id  | 10 | Flagged| No fix made, Only flagging |
-| 4 | customers.email | Blank email values | 15 | Fix | Changed all null emails to 'N/A' |
+| 3 | customers.customer_id| Customers with multiple customer id  | 10 | Flagged & Fix| excluded the ones with the latest dates|
+| 4 | customers.email | Blank email values | 15 | Flagged | No fix made, only flagging|
 | 5 | orders.order_date | Dates in the future | 6 | Flag | No fix made, only flagging |
+| 6 | order_items.discount_pct | discount rate in whole numbers not percentage | 3651 | Fix | divided the discount by 100 |
