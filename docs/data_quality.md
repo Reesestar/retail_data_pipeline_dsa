@@ -22,3 +22,17 @@ so the raw data in `staging` is never changed. Fixes are checked by dbt tests.
 | 4 | customers.email | Blank email values | 15 | Flagged | No fix made, only flagging|
 | 5 | orders.order_date | Dates in the future | 6 | Flag | No fix made, only flagging |
 | 6 | order_items.discount_pct | discount rate in whole numbers not percentage | 3651 | Fix | divided the discount by 100 |
+
+
+## Decisions and assumptions
+
+- **Revenue:** counts orders with status 'shipped', 'completed', 'processing', 'pending' ; excludes 'cancelled' and 'refunded' because those orders are credits.
+- **Discount:** `discount_pct` is stored as whole numbers, so i divided them by 100 to change them to percentage
+- **Customer address:** each customer's default address; if none, their most recently updated one.
+- **Duplicate customers:** flagged and excluded and retained only the earliest registered information
+
+## Row reconciliation
+
+| Table | Rows in staging | Excluded | Rows in final table |
+|---|---|---|---|
+| order_items | 3651 | 5 (invalid lines) | 3646 |
