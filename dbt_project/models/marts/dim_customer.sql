@@ -23,7 +23,6 @@ select
     c.email,
     c.signup_date,
     c.is_active,
-    c.is_duplicate_email,
     coalesce(a.city, 'Unknown')                            as city,
     coalesce(a.state, 'Unknown')                           as state,
     coalesce(a.country, 'Unknown')                         as country,
@@ -34,10 +33,10 @@ left join addresses a
    and a.address_rank = 1
 left join regions r
     on lower(r.state) = lower(a.state)
-
+where not c.is_duplicate_customer        
 union all
 
 -- the "Unknown customer" row: orders whose customer doesn't exist point here instead of vanishing
 select
-    'unknown', null, 'Unknown customer', null, null, null, false,
+    'unknown', null, 'Unknown customer', null, null, null,
     'Unknown', 'Unknown', 'Unknown', 'Unknown'

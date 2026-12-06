@@ -1,0 +1,83 @@
+version: 2
+
+models:
+  - name: dim_customer
+    description: "One row per real customer (duplicates merged into the earliest sign-up), plus an Unknown row"
+    columns:
+      - name: customer_key
+        description: "Surrogate key: md5 of customer_id"
+        data_tests:
+          - unique
+          - not_null
+      - name: customer_id
+        data_tests:
+          - unique
+
+  - name: dim_product
+    description: "One row per product, with its category name, plus an Unknown row"
+    columns:
+      - name: product_key
+        data_tests:
+          - unique
+          - not_null
+
+  - name: dim_date
+    description: "One row per calendar day, 2020 to 2030"
+    columns:
+      - name: date_key
+        data_tests:
+          - unique
+          - not_null
+
+  - name: fact_order_items
+    description: "One row per product line on an order (grain). Invalid lines and lines with no order are excluded."
+    columns:
+      - name: order_item_key
+        data_tests:
+          - unique
+          - not_null
+      - name: customer_key
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_customer')
+                field: customer_key
+      - name: product_key
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_product')
+                field: product_key
+      - name: order_date_key
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_date')
+                field: date_key
+      - name: order_status
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ['shipped', 'completed', 'cancelled', 'processing', 'refunded', 'pending']
+
+  - name: fact_payments
+    description: "One row per payment attempt (grain)"
+    columns:
+      - name: payment_key
+        data_tests:
+          - unique
+          - not_null
+      - name: customer_key
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('dim_customer')
+                field: customer_key
+      - name: payment_status
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ['successful', 'failed', 'refunded', 'pending']

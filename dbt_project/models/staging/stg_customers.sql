@@ -14,11 +14,22 @@ cleaned as (
         created_at,
         coalesce(updated_at, created_at)          as updated_at
     from source
+),
+
+matched as (
+    select
+        *,
+        case
+            when email is null or phone is null then customer_id     
+            else first_value(customer_id) over (
+                     partition by email, phone
+                     order by signup_date, customer_id
+                 )
+        end as master_customer_id
+    from cleaned
 )
 
 select
     *,
-    email IS NOT NULL
-        and row_number() over (partition by email order by updated_at desc, customer_id) > 1
-        as is_duplicate_email
-from cleaned
+    customer_id <> master_customer_id as is_duplicate_customer
+from matched
