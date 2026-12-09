@@ -2,8 +2,8 @@
 
 ## Summary
 
-I investigated all seven source tables before building the warehouse. I found <N> data quality
-problems across <N> tables. Every problem is handled in the dbt staging models (`analytics_stg`),
+I investigated all seven source tables before building the warehouse. I found 14 data quality
+problems across 7 tables. Every problem is handled in the dbt staging models (`analytics_stg`),
 so the raw data in `staging` is never changed. Fixes are checked by dbt tests.
 
 ## How I investigated

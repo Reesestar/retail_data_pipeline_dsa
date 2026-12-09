@@ -17,7 +17,7 @@ flowchart LR
 Python (pandas, SQLAlchemy), PostgreSQL, dbt Core, Bash, Git
 
 ## Extraction approach: Python
-Use Python to better understnad the backend design as opposed to using an already nade extraction tool.
+I chose to implement the extraction process using Python rather than relying on a pre-built extraction tool. This gave me the opportunity to understand the underlying mechanics of data extraction and loading, as well as how the different components of the pipeline interact.
 
 ## Data model
 ```mermaid
@@ -86,7 +86,7 @@ erDiagram
 ```
 
 **Grain:** one row in `fact_order_items` is one product line on one order; one row in `fact_payments` is one payment attempt.
-**Design decision:** I denormalised the category into dim_product and the customer address into dim_customer, instead of keeping separate category and address dimensions. This means analysts need fewer joins which keeps queries simpler and faster. The trade-off is that the same category name appears on every product in it. Also address changes overwrites the old value so historical orders shows the customer current city and country.
+**Design decision:** I denormalised product category information into dim_product and customer address information into dim_customer, rather than creating separate dimensions for each. This reduces the number of joins required for common analytical queries, making the data model simpler to work with. However, it introduces some redundancy and means changes to these attributes overwrite previous values. Customer address changes overwrite the previous values, meaning historical orders reflect the customer's current city and country rather than the location recorded at the time of the order.
 
 ## Setup
 1. Clone the repo and create a virtual environment:
@@ -94,7 +94,28 @@ erDiagram
 2. Install packages: pip install -r requirements.txt
 3. Copy .env.example to .env and fill in the source and warehouse details
 4. Create the warehouse tables: python src/setup_warehouse.py
-5. Set up dbt's connection: <how profiles.yml should look, without the password>
+5. **Configure dbt's database connection:**
+   - Create a `profiles.yml` file inside your local `~/.dbt/` directory.
+   - Configure the PostgreSQL connection using your warehouse credentials.
+
+   Example configuration:
+
+   ```yaml
+   retail_data_pipeline:
+     target: dev
+     outputs:
+       dev:
+         type: postgres
+         host: your_host
+         user: your_username
+         password: your_password
+         port: 5432
+         dbname: your_database
+         schema: analytics
+         threads: 4
+   ```
+   Replace the placeholder values with your actual warehouse connection details. Keep your credentials private and never commit your actual `profiles.yml` file to GitHub.
+   - Run `dbt debug` from your dbt project directory to verify the connection.
 
 ## How to run
 - Whole pipeline: ./run_pipeline.sh
@@ -115,6 +136,11 @@ erDiagram
 
 ## Analysis
 Five business questions answered in sql/analysis_queries.sql, each with an interpretation.
+- Q1. Monthly revenue and change from the previous month
+- Q2. Top 5 products by revenue in each category
+- Q3. Lifetime value per customer and Gold / Silver / Bronze tier
+- Q4. Payment success rate by method
+- Q5. New vs returning customers per month
 
 ## Data quality
 Problems found and how each was handled: docs/data_quality.md
